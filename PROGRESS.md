@@ -35,10 +35,10 @@ Update this file at the end of every working session so a fresh Claude Code sess
 - `/api/chat` sends no CORS headers and refuses browser requests from other origins with 403. An embed widget (stretch) would need an allowlist.
 - The eval grader fails any reply that repeats a six-word phrase, and the prompt tells the agent to state each fact once.
 - Search indexes case studies under "project" too, and returns up to 10 sections so that a project search shows every case study.
+- All six improvement figures (40%, 50%, ~50%, 20%, 35%, 25%) are estimates, confirmed by Salman on 2026-12-28. The content labels each one, and the prompt tells the agent to say so. Live evals not re-run since this change.
 
 ## Open questions
 
-- How were the 40% latency, 50% ramp-up and ~50% delivery-time figures measured? The content says "not published" until answered.
 - Calendar link for the contact tool (none found on the site).
 - The form-builder case study does not say how the 40% latency cut was achieved, so that question is now an unknown-fact eval, not a starter question. If the method is added to the content, move it to the in-scope group.
 
