@@ -106,7 +106,15 @@ export function Chat() {
 
   return (
     <div className="flex flex-1 flex-col gap-8">
-      {messages.length === 0 && <StarterQuestions onPick={send} />}
+      {messages.length === 0 && (
+        <div className="flex flex-col gap-4">
+          <StarterQuestions onPick={send} />
+          <p className="text-sm text-muted">
+            Questions go to Anthropic&apos;s Claude and are not stored here. A hash of your IP address is kept for up to a
+            day to limit use.
+          </p>
+        </div>
+      )}
       <div className="flex-1">
         <MessageList messages={messages} busy={busy} />
         <div ref={end} className="scroll-mb-40" />

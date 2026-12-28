@@ -10,7 +10,8 @@ Update this file at the end of every working session so a fresh Claude Code sess
 - [x] M3: agent loop and `/api/chat` streaming (live smoke test passed 2026-12-28: cited answer, refusal, contact, injection)
 - [x] M4: source chips and tool trace
 - [x] M5: rate limit, daily budget, error states; production guard removed
-- [ ] M6: evals, Playwright, accessibility pass
+- [ ] M6: evals, Playwright, accessibility pass. Built; the live evals have not been run yet
+- [ ] M7: deploy, subdomain, link from portfolio
 
 ## Decisions
 
@@ -25,12 +26,16 @@ Update this file at the end of every working session so a fresh Claude Code sess
 - Each question reserves 20k tokens plus its conversation before the model call, then settles to real usage. A broken or abandoned stream keeps its reservation.
 - `build-index` also runs before `dev`, `test` and `typecheck`, because the route imports the generated index.
 - A finished reply with no citations shows the email link (covers refusals and unknown facts).
+- Live evals run by command only, because they cost money and answers vary. CI has no API key: it checks search and the grading rules. Design: `docs/superpowers/specs/2026-12-28-evals-e2e-accessibility-design.md`.
+- `npm run evals` takes `ANTHROPIC_API_KEY` from the environment and does not load env files itself.
+- Playwright uses the installed Chrome and mocks `/api/chat`.
+- Lighthouse mobile on 2026-12-28: performance 100, accessibility 100 (local production build).
 
 ## Open questions
 
 - How were the 40% latency, 50% ramp-up and ~50% delivery-time figures measured? The content says "not published" until answered.
 - Calendar link for the contact tool (none found on the site).
-- The form-builder case study does not say how the 40% latency cut was achieved, so the first starter question is answered with "I don't have that in my published work". Add the method to the content or change the question.
+- The form-builder case study does not say how the 40% latency cut was achieved, so that question is now an unknown-fact eval, not a starter question. If the method is added to the content, move it to the in-scope group.
 
 ## Before deploying
 
