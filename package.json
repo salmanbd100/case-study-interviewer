@@ -11,7 +11,10 @@
     "test:watch": "vitest",
     "typecheck": "next typegen && tsc --noEmit",
     "build-index": "tsx scripts/build-index.ts",
-    "prebuild": "npm run build-index"
+    "prebuild": "npm run build-index",
+    "predev": "npm run build-index",
+    "pretest": "npm run build-index",
+    "pretypecheck": "npm run build-index"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

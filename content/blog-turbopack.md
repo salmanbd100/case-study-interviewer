@@ -1,6 +1,6 @@
 ---
 id: blog-turbopack
-title: "Blog: Why Turbopack breaks MDX syntax highlighting"
+title: "Why Turbopack breaks MDX syntax highlighting"
 type: blog
 url: https://www.salmanrahman.com/blog/turbopack-mdx-syntax-highlighting
 tags: [nextjs, turbopack, mdx, shiki, debugging]

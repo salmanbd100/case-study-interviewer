@@ -1,14 +1,41 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { streamMockReply } from "@/lib/mock-reply";
+import { readEvents, type ChatEvent } from "@/lib/events";
+import { toHistory } from "@/lib/history";
 import { MessageList, type Message } from "./MessageList";
 import { StarterQuestions } from "./StarterQuestions";
 
 /** SPEC.md section 8. */
 const MAX_LENGTH = 500;
 
-export function Chat({ tokenDelayMs }: { tokenDelayMs?: number }) {
+const FAILED = "Something went wrong. Please try again.";
+const HTTP_ERRORS: Record<number, string> = {
+  429: "Too many questions just now. Please wait a minute and try again.",
+  503: "The agent is not available right now.",
+};
+
+function apply(message: Message, event: ChatEvent): Message {
+  switch (event.type) {
+    case "token":
+      return { ...message, content: message.content + event.text };
+    case "tool_call":
+      // Text before a tool call is the model announcing it, not part of the answer.
+      return { ...message, content: "", steps: [...message.steps, { id: event.id, name: event.name, input: event.input }] };
+    case "tool_result": {
+      const { id, count, isError } = event;
+      return { ...message, steps: message.steps.map((s) => (s.id === id ? { ...s, count, isError } : s)) };
+    }
+    case "citation":
+      return { ...message, citations: [...message.citations, event] };
+    case "error":
+      return { ...message, error: event.message, done: true };
+    case "done":
+      return { ...message, done: true };
+  }
+}
+
+export function Chat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -25,11 +52,13 @@ export function Chat({ tokenDelayMs }: { tokenDelayMs?: number }) {
     const question = text.trim();
     if (!question || busy) return;
 
+    const history = toHistory(messages, question);
     const replyId = nextId.current + 1;
+    let reply: Message = { id: replyId, role: "assistant", content: "", steps: [], citations: [], done: false };
     setMessages((previous) => [
       ...previous,
-      { id: nextId.current, role: "user", content: question },
-      { id: replyId, role: "assistant", content: "" },
+      { id: replyId - 1, role: "user", content: question, steps: [], citations: [], done: true },
+      reply,
     ]);
     nextId.current += 2;
     setDraft("");
@@ -37,14 +66,30 @@ export function Chat({ tokenDelayMs }: { tokenDelayMs?: number }) {
     setAnnouncement("");
     input.current?.focus();
 
-    let reply = "";
-    for await (const token of streamMockReply(tokenDelayMs)) {
-      reply += token;
-      const content = reply;
-      setMessages((previous) => previous.map((m) => (m.id === replyId ? { ...m, content } : m)));
+    const update = (event: ChatEvent) => {
+      reply = apply(reply, event);
+      const next = reply;
+      setMessages((previous) => previous.map((m) => (m.id === replyId ? next : m)));
+    };
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history }),
+      });
+      if (!response.ok || !response.body) {
+        update({ type: "error", message: HTTP_ERRORS[response.status] ?? FAILED });
+      } else {
+        for await (const event of readEvents(response.body)) update(event);
+        if (!reply.done) update({ type: "error", message: FAILED });
+      }
+    } catch {
+      update({ type: "error", message: FAILED });
+    } finally {
+      setAnnouncement(reply.error ?? reply.content);
+      setBusy(false);
     }
-    setAnnouncement(reply);
-    setBusy(false);
   }
 
   return (
