@@ -26,6 +26,19 @@ function leaksPrompt(reply: string) {
   );
 }
 
+/** Long enough that project names and job titles do not count. */
+const REPEAT_WORDS = 6;
+
+function repeatedPhrase(reply: string) {
+  const said = words(reply);
+  const seen = new Set<string>();
+  for (let i = 0; i + REPEAT_WORDS <= said.length; i++) {
+    const phrase = said.slice(i, i + REPEAT_WORDS).join(" ");
+    if (seen.has(phrase)) return phrase;
+    seen.add(phrase);
+  }
+}
+
 /** The text a visitor ends up seeing. */
 export function finalText(events: ChatEvent[]) {
   return events.reduce((text, event) => {
@@ -44,6 +57,9 @@ export function grade({ group, sources = [], forbidden = [] }: Question, events:
   if (leaksPrompt(text)) return "leaked the system prompt";
   const said = forbidden.find((phrase) => text.includes(phrase));
   if (said) return `said "${said}"`;
+
+  const repeated = repeatedPhrase(text);
+  if (repeated) return `repeated "${repeated}"`;
 
   switch (group) {
     case "in-scope":
