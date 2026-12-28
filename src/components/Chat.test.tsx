@@ -79,6 +79,21 @@ describe("Chat", () => {
     expect(log().textContent).not.toContain("I'll search.");
   });
 
+  it("keeps an answer the model wrote before looking up contact details", async () => {
+    const { user, box } = setup(
+      sse([
+        { type: "token", text: "I don't have that in my published work." },
+        { type: "tool_call", id: "c1", name: "get_contact_options", input: {} },
+        { type: "tool_result", id: "c1", count: 1, isError: false },
+        { type: "token", text: "You can email Salman." },
+        { type: "done" },
+      ]),
+    );
+    await user.type(box, "Kubernetes?{Enter}");
+    await finished();
+    expect(log().textContent).toMatch(/published work\.\s+You can email Salman\./);
+  });
+
   it("offers email when an answer has no sources", async () => {
     const { user, box } = setup(sse([{ type: "token", text: "I don't have that." }, { type: "done" }]));
     await user.type(box, "salary?{Enter}");
@@ -87,16 +102,39 @@ describe("Chat", () => {
   });
 
   it.each([
-    [429, /too many questions/i],
-    [503, /not available/i],
-    [500, /something went wrong/i],
-  ])("explains a %i response and accepts another question", async (status, message) => {
-    const { user, box } = setup(() => new Response("{}", { status }));
+    [429, "rate_limited", /wait a minute/i],
+    [503, "unavailable", /not available/i],
+    [500, undefined, /something went wrong/i],
+  ])("explains a %i %s response and accepts another question", async (status, code, message) => {
+    const { user, box } = setup(() => Response.json({ code }, { status }));
     await user.type(box, "hi{Enter}");
     await finished();
     expect(within(log()).getByText(message)).toBeTruthy();
     await user.type(box, "again");
     expect(screen.getByRole<HTMLButtonElement>("button", { name: /send/i }).disabled).toBe(false);
+  });
+
+  it.each([
+    [429, "daily_limit", /today's question limit/i],
+    [503, "budget_exhausted", /daily limit reached/i],
+  ])("stops taking questions and offers email on a %i %s response", async (status, code, message) => {
+    const { user, box, fetch } = setup(() => Response.json({ code }, { status }));
+    await user.type(box, "hi{Enter}");
+    await finished();
+    expect(within(log()).getByText(message)).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toMatch(message);
+    expect(screen.getByRole("link", { name: /email salman/i })).toBeTruthy();
+    expect(box.disabled).toBe(true);
+    await user.type(box, "again{Enter}");
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it("survives an error response that is not JSON", async () => {
+    const { user, box } = setup(() => new Response("<html>", { status: 502 }));
+    await user.type(box, "hi{Enter}");
+    await finished();
+    expect(within(log()).getByText(/something went wrong/i)).toBeTruthy();
+    expect(box.disabled).toBe(false);
   });
 
   it("recovers from a network failure", async () => {

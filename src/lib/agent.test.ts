@@ -23,7 +23,11 @@ function fakeModel(...turns: Turn[]) {
       async *[Symbol.asyncIterator]() {
         yield* turn.events ?? [];
       },
-      finalMessage: async () => ({ content: turn.content, stop_reason: turn.stop_reason }),
+      finalMessage: async () => ({
+        content: turn.content,
+        stop_reason: turn.stop_reason,
+        usage: { input_tokens: 100, output_tokens: 10, cache_creation_input_tokens: null, cache_read_input_tokens: 5 },
+      }),
     };
   }) as unknown as ModelStream;
   return { model, calls };
@@ -109,5 +113,14 @@ describe("runAgent", () => {
     const { model, calls } = fakeModel({ ...search, stop_reason: "refusal" });
     expect((await run(model)).map((e) => e.type)).toEqual(["error"]);
     expect(calls).toHaveLength(1);
+  });
+
+  it("reports the tokens of every model call", async () => {
+    const { model } = fakeModel(search, answer());
+    const used: number[] = [];
+    await Array.fromAsync(
+      runAgent({ model, tools, messages: [{ role: "user", content: "hi" }], onUsage: (tokens) => used.push(tokens) }),
+    );
+    expect(used).toEqual([115, 115]);
   });
 });

@@ -8,6 +8,8 @@ Next.js (App Router, `src/`), TypeScript, Tailwind CSS v4, Anthropic SDK (tool u
 ## Commands
 - `npm run dev` start dev server
 - `npm test` run unit tests (Vitest)
+- `npm run e2e` build, then run the Playwright tests in Chrome (API mocked)
+- `npm run evals` grade 25 questions against the real model (costs tokens, needs `ANTHROPIC_API_KEY` set)
 - `npm run typecheck` / `npm run lint`
 - `npm run build-index` rebuild `src/generated/search-index.json` from `content/` (also runs before `build`)
 

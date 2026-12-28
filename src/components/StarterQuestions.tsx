@@ -1,5 +1,5 @@
 export const STARTER_QUESTIONS = [
-  "How did you cut form rendering latency by 40%?",
+  "What did you build for Norway's public sector?",
   "How do you use AI agents in your work?",
   "What did you build on the energy analytics platform?",
   "How do you make architecture decisions?",
