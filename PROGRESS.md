@@ -10,7 +10,7 @@ Update this file at the end of every working session so a fresh Claude Code sess
 - [x] M3: agent loop and `/api/chat` streaming (live smoke test passed 2026-12-28: cited answer, refusal, contact, injection)
 - [x] M4: source chips and tool trace
 - [x] M5: rate limit, daily budget, error states; production guard removed
-- [ ] M6: evals, Playwright, accessibility pass. Built; first live run on 2026-12-28 passed 24 of 25, plus one false pass. Both are fixed, but the evals have not been rerun
+- [x] M6: evals, Playwright, accessibility pass (live evals on 2026-12-28: 25 of 25, about 81k tokens)
 - [ ] M7: deploy, subdomain, link from portfolio
 
 ## Decisions
