@@ -79,6 +79,21 @@ describe("Chat", () => {
     expect(log().textContent).not.toContain("I'll search.");
   });
 
+  it("keeps an answer the model wrote before looking up contact details", async () => {
+    const { user, box } = setup(
+      sse([
+        { type: "token", text: "I don't have that in my published work." },
+        { type: "tool_call", id: "c1", name: "get_contact_options", input: {} },
+        { type: "tool_result", id: "c1", count: 1, isError: false },
+        { type: "token", text: "You can email Salman." },
+        { type: "done" },
+      ]),
+    );
+    await user.type(box, "Kubernetes?{Enter}");
+    await finished();
+    expect(log().textContent).toMatch(/published work\.\s+You can email Salman\./);
+  });
+
   it("offers email when an answer has no sources", async () => {
     const { user, box } = setup(sse([{ type: "token", text: "I don't have that." }, { type: "done" }]));
     await user.type(box, "salary?{Enter}");

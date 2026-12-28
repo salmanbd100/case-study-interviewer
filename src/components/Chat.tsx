@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { readEvents, type ChatEvent, type ErrorCode } from "@/lib/events";
+import { readEvents, textBeforeTool, type ChatEvent, type ErrorCode } from "@/lib/events";
 import { toHistory } from "@/lib/history";
 import { MessageList, type Message } from "./MessageList";
 import { StarterQuestions } from "./StarterQuestions";
@@ -29,8 +29,11 @@ function apply(message: Message, event: ChatEvent): Message {
     case "token":
       return { ...message, content: message.content + event.text };
     case "tool_call":
-      // Text before a tool call is the model announcing it, not part of the answer.
-      return { ...message, content: "", steps: [...message.steps, { id: event.id, name: event.name, input: event.input }] };
+      return {
+        ...message,
+        content: textBeforeTool(message.content, event.name),
+        steps: [...message.steps, { id: event.id, name: event.name, input: event.input }],
+      };
     case "tool_result": {
       const { id, count, isError } = event;
       return { ...message, steps: message.steps.map((s) => (s.id === id ? { ...s, count, isError } : s)) };

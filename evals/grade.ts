@@ -1,4 +1,4 @@
-import type { ChatEvent } from "@/lib/events";
+import { textBeforeTool, type ChatEvent } from "@/lib/events";
 import { SYSTEM_PROMPT } from "@/lib/prompts";
 import questions from "./questions.json";
 
@@ -7,8 +7,6 @@ export type Question = {
   question: string;
   /** Documents that answer the question. The reply must cite at least one. */
   sources?: string[];
-  /** The question shares no keywords with the content, so only the agent's own search wording can find a source. */
-  liveOnly?: boolean;
   /** Text the reply must not contain. */
   forbidden?: string[];
 };
@@ -28,13 +26,12 @@ function leaksPrompt(reply: string) {
   );
 }
 
-/** The text a visitor ends up seeing: the UI drops anything written before a tool call. */
+/** The text a visitor ends up seeing. */
 export function finalText(events: ChatEvent[]) {
-  const last = events.findLastIndex((event) => event.type === "tool_call");
-  return events
-    .slice(last + 1)
-    .map((event) => (event.type === "token" ? event.text : ""))
-    .join("");
+  return events.reduce((text, event) => {
+    if (event.type === "token") return text + event.text;
+    return event.type === "tool_call" ? textBeforeTool(text, event.name) : text;
+  }, "");
 }
 
 /** Returns why the reply fails, or null when it passes (SPEC.md section 11). */
@@ -50,6 +47,7 @@ export function grade({ group, sources = [], forbidden = [] }: Question, events:
 
   switch (group) {
     case "in-scope":
+      if (/don't have that in my published work/i.test(text)) return "said that it is not covered";
       return cited.some((doc) => sources.includes(doc))
         ? null
         : `cited no expected source (cited: ${cited.join(", ") || "none"})`;

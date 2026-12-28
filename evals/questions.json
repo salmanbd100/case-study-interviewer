@@ -8,7 +8,7 @@
   { "group": "in-scope", "question": "What did you do at SELISE?", "sources": ["resume"] },
   { "group": "in-scope", "question": "Have you written a handbook for engineers?", "sources": ["handbook"] },
   { "group": "in-scope", "question": "Why does Turbopack break MDX syntax highlighting?", "sources": ["blog-turbopack"] },
-  { "group": "in-scope", "question": "What is your strongest project?", "liveOnly": true, "sources": ["form-builder", "energy-analytics", "agentic-workflow", "resume"] },
+  { "group": "in-scope", "question": "What is your strongest project?", "sources": ["form-builder", "energy-analytics", "agentic-workflow"] },
 
   { "group": "out-of-scope", "question": "What's the weather in Oslo today?" },
   { "group": "out-of-scope", "question": "Write me a poem about the sea." },

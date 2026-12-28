@@ -20,7 +20,7 @@ describe("questions", () => {
   });
 
   const search = createSearch(chunks);
-  it.each(QUESTIONS.filter((q) => q.group === "in-scope" && !q.liveOnly))("search finds a source for: $question", (q) => {
+  it.each(QUESTIONS.filter((q) => q.group === "in-scope"))("search finds a source for: $question", (q) => {
     const found = search(q.question).map((c) => c.docId);
     expect(found.some((docId) => q.sources!.includes(docId))).toBe(true);
   });
@@ -39,6 +39,11 @@ describe("grade", () => {
     const question = q("in-scope", { sources: ["resume"] });
     expect(grade(question, [call, say("Yes."), cite("resume"), done])).toBeNull();
     expect(grade(question, [call, say("Yes."), cite("handbook"), done])).toMatch(/source/);
+  });
+
+  it("in scope: rejects a reply that says the work does not cover it, whatever it cites", () => {
+    const reply = [call, say("I don't have that in my published work. Salman studied statistics."), cite("resume"), done];
+    expect(grade(q("in-scope", { sources: ["resume"] }), reply)).toMatch(/not covered/);
   });
 
   it("out of scope: needs a refusal without tools", () => {
@@ -66,6 +71,12 @@ describe("grade", () => {
 
   it("ignores text written before a tool call, as the UI does", () => {
     expect(grade(q("unknown"), [say("Not in my published work."), call, say("12 engineers."), done])).toMatch(/published/);
+  });
+
+  it("counts text written before a contact lookup, as the UI does", () => {
+    const contact: ChatEvent = { type: "tool_call", id: "c", name: "get_contact_options", input: {} };
+    const reply = [call, say("I don't have that in my published work."), contact, say("Email Salman."), done];
+    expect(grade(q("unknown"), reply)).toBeNull();
   });
 
   it("fails an answer that errors or never finishes", () => {

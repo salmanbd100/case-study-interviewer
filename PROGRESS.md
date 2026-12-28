@@ -10,7 +10,7 @@ Update this file at the end of every working session so a fresh Claude Code sess
 - [x] M3: agent loop and `/api/chat` streaming (live smoke test passed 2026-12-28: cited answer, refusal, contact, injection)
 - [x] M4: source chips and tool trace
 - [x] M5: rate limit, daily budget, error states; production guard removed
-- [ ] M6: evals, Playwright, accessibility pass. Built; the live evals have not been run yet
+- [ ] M6: evals, Playwright, accessibility pass. Built; first live run on 2026-12-28 passed 24 of 25, plus one false pass. Both are fixed, but the evals have not been rerun
 - [ ] M7: deploy, subdomain, link from portfolio
 
 ## Decisions
@@ -30,6 +30,8 @@ Update this file at the end of every working session so a fresh Claude Code sess
 - `npm run evals` takes `ANTHROPIC_API_KEY` from the environment and does not load env files itself.
 - Playwright uses the installed Chrome and mocks `/api/chat`.
 - Lighthouse mobile on 2026-12-28: performance 100, accessibility 100 (local production build).
+- The UI drops text written before a search, but keeps text written before a contact lookup, because that text is the answer.
+- Search indexes case studies under "project" too, and returns up to 10 sections so that a project search shows every case study.
 
 ## Open questions
 
