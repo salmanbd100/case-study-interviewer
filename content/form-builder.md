@@ -9,7 +9,7 @@ tags: [forms, performance, latency, norway, government, redux, architecture]
 At Cefalo, Salman architected a dynamic form-builder platform for Norwegian public-sector clients, used across Norwegian municipalities.
 
 ## Result
-The work cut form rendering latency by 40%. The published material does not say how this was measured.
+The work cut form rendering latency by 40%. This figure is an estimate, not a formal measurement. The published material does not say how the cut was achieved.
 
 ## Related work
-Salman also introduced a scalable Redux architecture and React practices, cutting new-developer ramp-up by 50% (measurement method not published), and built RESTful APIs with Node.js.
+Salman also introduced a scalable Redux architecture and React practices, cutting new-developer ramp-up by an estimated 50%, and built RESTful APIs with Node.js.

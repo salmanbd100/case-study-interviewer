@@ -12,4 +12,4 @@ Salman runs an agentic AI development workflow with Claude Code and MCP that tak
 Salman owns the architecture and the final review, and checks AI output against real data.
 
 ## Result
-Salman rolled the workflow out to the team with shared conventions and reusable skills, cutting feature delivery and review time by about 50%. The published material does not say how this was measured.
+Salman rolled the workflow out to the team with shared conventions and reusable skills, cutting feature delivery and review time by about 50%. This figure is an estimate, not a formal measurement.

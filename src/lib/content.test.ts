@@ -30,6 +30,17 @@ describe("published content", () => {
     expect(new Set(search("projects").map((c) => c.docId))).toEqual(all);
   });
 
+  it("labels every improvement figure as an estimate", () => {
+    const claims = chunks.flatMap((c) =>
+      [...c.text.matchAll(/\bby (an estimated |about )?\d+%/g)].map((match) => ({
+        figure: `${c.docId}: ${match[0]}`,
+        labelled: match[1] === "an estimated " || c.text.includes("This figure is an estimate"),
+      })),
+    );
+    expect(claims).toHaveLength(6);
+    expect(claims.filter((claim) => !claim.labelled)).toEqual([]);
+  });
+
   it("publishes no phone number", () => {
     expect(chunks.map((c) => c.text).join(" ")).not.toMatch(/\+880|1911/);
   });
