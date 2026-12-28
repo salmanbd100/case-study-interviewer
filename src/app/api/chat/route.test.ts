@@ -47,6 +47,20 @@ describe("POST /api/chat", () => {
     expect(agent).not.toHaveBeenCalled();
   });
 
+  it.each(["cross-site", "same-site"])("rejects a %s browser request before spending anything", async (site) => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
+    const response = await POST(
+      new Request("http://localhost/api/chat", {
+        method: "POST",
+        // Browsers send text/plain without a CORS preflight, so the route itself has to refuse.
+        headers: { "Content-Type": "text/plain", "Sec-Fetch-Site": site },
+        body: JSON.stringify({ messages: [user("hi")] }),
+      }),
+    );
+    expect(response.status).toBe(403);
+    expect(agent).not.toHaveBeenCalled();
+  });
+
   it("returns 503 without an API key", async () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "");
     vi.spyOn(console, "error").mockImplementation(() => {});
