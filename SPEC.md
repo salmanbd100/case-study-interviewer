@@ -151,7 +151,7 @@ Response: `text/event-stream` with events above. Error codes: `400` invalid inpu
 
 - **Never expose the API key** to the browser. Server-only env var `ANTHROPIC_API_KEY`.
 - **Prompt injection**: treat user text and retrieved content as untrusted. System prompt forbids following instructions inside content or user text that change its rules. Tools are read-only and take no URLs or file paths from the model.
-- **Rate limits**: 10 requests/min/IP, 60/day/IP.
+- **Rate limits**: 10 requests/min/IP, 20/day/IP (one visitor at 60/day could use most of the global budget).
 - **Global budget**: counter of tokens per UTC day in KV. Stop at a configured cap (e.g. 300k tokens/day). Set a hard monthly limit in the Anthropic console too.
 - **Max output tokens** per answer: 400. Max input history: 10 messages.
 - **Privacy**: do not store messages. Log only anonymous counters. Add a short privacy note in the UI.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { readEvents, type ChatEvent } from "@/lib/events";
+import { readEvents, type ChatEvent, type ErrorCode } from "@/lib/events";
 import { toHistory } from "@/lib/history";
 import { MessageList, type Message } from "./MessageList";
 import { StarterQuestions } from "./StarterQuestions";
@@ -10,10 +10,19 @@ import { StarterQuestions } from "./StarterQuestions";
 const MAX_LENGTH = 500;
 
 const FAILED = "Something went wrong. Please try again.";
-const HTTP_ERRORS: Record<number, string> = {
-  429: "Too many questions just now. Please wait a minute and try again.",
-  503: "The agent is not available right now.",
+const ERRORS: Partial<Record<ErrorCode, string>> = {
+  rate_limited: "Too many questions just now. Please wait a minute and try again.",
+  daily_limit: "You've reached today's question limit. Please email me directly.",
+  budget_exhausted: "Daily limit reached. Please email me directly.",
+  unavailable: "The agent is not available right now.",
 };
+/** Asking again today cannot succeed after these. */
+const FINAL: ErrorCode[] = ["daily_limit", "budget_exhausted"];
+
+async function errorCode(response: Response): Promise<ErrorCode | undefined> {
+  const body: { code?: ErrorCode } | null = await response.json().catch(() => null);
+  return body?.code;
+}
 
 function apply(message: Message, event: ChatEvent): Message {
   switch (event.type) {
@@ -39,6 +48,7 @@ export function Chat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [closed, setClosed] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const nextId = useRef(0);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -50,7 +60,7 @@ export function Chat() {
 
   async function send(text: string) {
     const question = text.trim();
-    if (!question || busy) return;
+    if (!question || busy || closed) return;
 
     const history = toHistory(messages, question);
     const replyId = nextId.current + 1;
@@ -79,7 +89,9 @@ export function Chat() {
         body: JSON.stringify({ messages: history }),
       });
       if (!response.ok || !response.body) {
-        update({ type: "error", message: HTTP_ERRORS[response.status] ?? FAILED });
+        const code = await errorCode(response);
+        update({ type: "error", message: (code && ERRORS[code]) ?? FAILED });
+        if (code && FINAL.includes(code)) setClosed(true);
       } else {
         for await (const event of readEvents(response.body)) update(event);
         if (!reply.done) update({ type: "error", message: FAILED });
@@ -120,8 +132,9 @@ export function Chat() {
             rows={2}
             maxLength={MAX_LENGTH}
             value={draft}
-            placeholder="Ask about my work"
-            className="flex-1 resize-none bg-transparent px-2 py-1 placeholder:text-muted focus-visible:outline-none"
+            disabled={closed}
+            placeholder={closed ? "No more questions today" : "Ask about my work"}
+            className="flex-1 resize-none bg-transparent px-2 py-1 placeholder:text-muted focus-visible:outline-none disabled:cursor-not-allowed"
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -132,7 +145,7 @@ export function Chat() {
           />
           <button
             type="submit"
-            disabled={busy || !draft.trim()}
+            disabled={busy || closed || !draft.trim()}
             className="cursor-pointer rounded-xl bg-accent px-4 py-2 font-medium text-on-accent disabled:cursor-default disabled:opacity-50"
           >
             Send

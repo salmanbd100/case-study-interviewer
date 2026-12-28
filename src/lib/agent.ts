@@ -52,14 +52,22 @@ function toResultContent(result: ToolResult): Anthropic.ToolResultBlockParam["co
 
 const countOf = (result: ToolResult) => ("chunks" in result ? result.chunks.length : "contact" in result ? 1 : 0);
 
+const totalTokens = (usage: Anthropic.Usage) =>
+  usage.input_tokens +
+  usage.output_tokens +
+  (usage.cache_creation_input_tokens ?? 0) +
+  (usage.cache_read_input_tokens ?? 0);
+
 /** Answers the last user message, calling tools as needed, and reports progress as protocol events. */
 export async function* runAgent(options: {
   model: ModelStream;
   tools: ReturnType<typeof createTools>;
   messages: Anthropic.MessageParam[];
   signal?: AbortSignal;
+  /** Called with the billed tokens of each finished model call. */
+  onUsage?: (tokens: number) => void;
 }): AsyncGenerator<ChatEvent> {
-  const { model, tools, signal } = options;
+  const { model, tools, signal, onUsage } = options;
   const messages = [...options.messages];
   const sources = new Map<string, Chunk>();
   const cited = new Set<string>();
@@ -94,6 +102,7 @@ export async function* runAgent(options: {
     }
 
     const message = await stream.finalMessage();
+    onUsage?.(totalTokens(message.usage));
     if (message.stop_reason === "refusal") {
       yield { type: "error", message: "I can't answer that one." };
       return;

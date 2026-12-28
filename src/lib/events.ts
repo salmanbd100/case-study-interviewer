@@ -12,6 +12,9 @@ export type ChatEvent =
   | { type: "done" }
   | { type: "error"; message: string };
 
+/** Sent as `code` in the JSON body when a request fails before streaming starts. */
+export type ErrorCode = "invalid_request" | "rate_limited" | "daily_limit" | "budget_exhausted" | "unavailable";
+
 export const encodeEvent = (event: ChatEvent) => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`;
 
 export async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<ChatEvent> {
