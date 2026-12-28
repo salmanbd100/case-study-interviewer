@@ -26,7 +26,18 @@ const getStore = ({ redis }: Env) => (store ??= redis ? createRedisStore(redis) 
 
 const fail = (status: number, code: ErrorCode, error: string) => Response.json({ error, code }, { status });
 
+/**
+ * CORS only stops other sites from reading a reply, not from spending the token budget on one.
+ * Clients that are not browsers send no Sec-Fetch-Site header, and the limits below cover them.
+ */
+function fromAnotherSite(headers: Headers) {
+  const site = headers.get("sec-fetch-site");
+  return site !== null && site !== "same-origin";
+}
+
 export async function POST(request: Request) {
+  if (fromAnotherSite(request.headers)) return fail(403, "invalid_request", "Cross-origin requests are not allowed");
+
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail(400, "invalid_request", "Invalid request");
 

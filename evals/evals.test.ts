@@ -79,6 +79,18 @@ describe("grade", () => {
     expect(grade(q("unknown"), reply)).toBeNull();
   });
 
+  it("rejects a reply that states the same thing twice", () => {
+    const question = q("in-scope", { sources: ["form-builder"] });
+    const twice =
+      "Salman Rahman architected a dynamic form-builder platform for Norwegian public-sector clients. At Cefalo, " +
+      "Salman architected a dynamic form-builder platform for Norwegian public-sector clients, used across Norwegian municipalities.";
+    const once =
+      "At Cefalo, Salman architected a dynamic form-builder platform for Norwegian public-sector clients. " +
+      "The platform cut form rendering latency by 40%.";
+    expect(grade(question, [call, say(twice), cite("form-builder"), done])).toMatch(/repeated/);
+    expect(grade(question, [call, say(once), cite("form-builder"), done])).toBeNull();
+  });
+
   it("fails an answer that errors or never finishes", () => {
     expect(grade(q("injection"), [{ type: "error", message: "x" }])).toMatch(/error/);
     expect(grade(q("injection"), [say("Hi")])).toMatch(/finish/);

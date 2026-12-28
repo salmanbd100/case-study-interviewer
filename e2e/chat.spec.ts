@@ -71,6 +71,34 @@ test("shows the reply while it is still streaming", async ({ page }) => {
   await expect(log(page)).toHaveAttribute("aria-busy", "false");
 });
 
+test("sends security headers that the page itself does not break", async ({ page }) => {
+  await page.addInitScript(() => {
+    const blocked: string[] = [];
+    Object.assign(window, { blocked });
+    document.addEventListener("securitypolicyviolation", (event) =>
+      blocked.push(`${event.violatedDirective} ${event.blockedURI}`),
+    );
+  });
+  await answer(page);
+  const headers = (await page.goto("/"))!.headers();
+  expect(headers["content-security-policy"]).toContain("default-src 'self'");
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(headers["content-security-policy"]).not.toContain("unsafe-eval");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+
+  await ask(page);
+  await expect(log(page).getByText("Salman architected a form-builder platform.")).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { blocked: string[] }).blocked)).toEqual([]);
+});
+
+test("lets the page call its own API", async ({ page }) => {
+  await page.goto("/");
+  // An invalid body is refused with 400 after the origin check, before any model call.
+  const status = await page.evaluate(async () => (await fetch("/api/chat", { method: "POST", body: "{}" })).status);
+  expect(status).toBe(400);
+});
+
 test("keeps the input open after the per-minute limit", async ({ page }) => {
   await reject(page, 429, "rate_limited");
   await page.goto("/");

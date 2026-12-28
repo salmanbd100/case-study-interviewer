@@ -10,8 +10,8 @@ Update this file at the end of every working session so a fresh Claude Code sess
 - [x] M3: agent loop and `/api/chat` streaming (live smoke test passed 2026-12-28: cited answer, refusal, contact, injection)
 - [x] M4: source chips and tool trace
 - [x] M5: rate limit, daily budget, error states; production guard removed
-- [x] M6: evals, Playwright, accessibility pass (live evals on 2026-12-28: 25 of 25, about 81k tokens)
-- [ ] M7: deploy, subdomain, link from portfolio
+- [x] M6: evals, Playwright, accessibility pass (live evals on 2026-12-28: 25 of 25, about 81k tokens; 25 of 25 again after the repeat check and prompt changes, run by Salman)
+- [ ] M7: deploy, subdomain, link from portfolio (security headers and origin check done; steps are in README.md)
 
 ## Decisions
 
@@ -31,6 +31,9 @@ Update this file at the end of every working session so a fresh Claude Code sess
 - Playwright uses the installed Chrome and mocks `/api/chat`.
 - Lighthouse mobile on 2026-12-28: performance 100, accessibility 100 (local production build).
 - The UI drops text written before a search, but keeps text written before a contact lookup, because that text is the answer.
+- Security headers are set in `next.config.ts`. The CSP allows inline scripts, because nonces would stop the page being static.
+- `/api/chat` sends no CORS headers and refuses browser requests from other origins with 403. An embed widget (stretch) would need an allowlist.
+- The eval grader fails any reply that repeats a six-word phrase, and the prompt tells the agent to state each fact once.
 - Search indexes case studies under "project" too, and returns up to 10 sections so that a project search shows every case study.
 
 ## Open questions
@@ -43,4 +46,3 @@ Update this file at the end of every working session so a fresh Claude Code sess
 
 - Create the Upstash Redis database and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (the Vercel integration's `KV_REST_API_*` names also work). Not yet tested against a real database.
 - Add those two and `RATE_LIMIT_PER_DAY` to `.env.example`.
-- Security headers and CORS (SPEC.md section 9) are not done.
