@@ -1,6 +1,6 @@
 ---
 id: blog-frameworks
-title: "Blog: Stop picking frameworks by what your team knows"
+title: "Stop picking frameworks by what your team knows"
 type: blog
 url: https://www.salmanrahman.com/blog/stop-picking-frameworks-by-what-your-team-knows
 tags: [architecture, frameworks, decisions, react, angular, vue, svelte]
