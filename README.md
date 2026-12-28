@@ -2,7 +2,7 @@
 
 An AI agent for my portfolio. Recruiters and founders ask questions about my work and get short answers grounded in my published case studies, with source citations and a visible tool trace.
 
-> Status: bootstrapped. Feature work is tracked in [PROGRESS.md](./PROGRESS.md). Full requirements are in [SPEC.md](./SPEC.md).
+> Status: M1 and M2 done; the chat shows placeholder replies until M3. Feature work is tracked in [PROGRESS.md](./PROGRESS.md). Full requirements are in [SPEC.md](./SPEC.md).
 
 ## Stack
 Next.js (App Router) - TypeScript - Tailwind CSS - Anthropic SDK (tool use) - MiniSearch - Zod - Vitest
